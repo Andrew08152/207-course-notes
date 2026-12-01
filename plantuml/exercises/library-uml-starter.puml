@@ -27,19 +27,85 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + addHold(hold : Hold) : void
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - currentBorrower : Member
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + addHold(hold : Hold) : void
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  - author : String
+  - isbn : String
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  - durationMinutes : int
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem {
+}
+
+abstract class User {
+  - name : String
+  - id : String
+  + logIn() : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFees : double
+  + borrowItem(item : Borrowable) : void
+  + placeHold(item : Borrowable) : Hold
+  + waiveLateFee(amount : double) : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member, amount : double) : void
+}
+
+class Hold {
+  - placedAt : LocalDate
+  - item : Borrowable
+  - member : Member
+  + getItem() : Borrowable
+  + getMember() : Member
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + addItem(item : Item) : void
+  + findByCatalogueNumber(catalogueNumber : String) : Item
+}
+
+' Generalization & Realization
+Item           <|-- BorrowableItem
+Borrowable     <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+Item           <|-- ReferenceItem
+
+User <|-- Member
+User <|-- Librarian
+
+' Associations & Dependencies
+Catalogue "1" o-- "*" Item : contains
+Borrowable "1" o-- "*" Hold : wait-list
+Member "1" -- "*" Hold : places
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives fees for
 
 @enduml
